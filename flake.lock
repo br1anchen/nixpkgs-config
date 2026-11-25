@@ -119,11 +119,11 @@
     "pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1795266438,
-        "narHash": "sha256-nFRZP0LDKHaT16Bow77ZAJrAci5q8bHvt11H0hlOLDQ=",
+        "lastModified": 1795533884,
+        "narHash": "sha256-7Xcn/r31Ts+A4323/7KipMyEnKgRZS4nNvSbcMXp8Us=",
         "owner": "br1anchen",
         "repo": "open-pstack",
-        "rev": "be88296826fbc6e1c7ab0ebf8a1dc26467c573cf",
+        "rev": "29cc53c2e8a65114086f9ec00042f5dd64d4b469",
         "type": "github"
       },
       "original": {
