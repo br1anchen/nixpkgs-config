@@ -94,6 +94,7 @@ end)
 rex.bind(P .. "c", "client.tab.new")
 rex.bind(P .. ",", "client.tab.rename")
 rex.bind(P .. "k", "client.tab.close")
+rex.bind(P .. "w", "client.sidebar.filter.focus") -- tmux choose-window
 for i = 1, 9 do
   rex.bind(P .. i, "client.tab.goto", { index = i })
   rex.bind("alt+" .. i, "client.tab.goto", { index = i })
@@ -112,6 +113,7 @@ rex.bind(P .. "shift+c", "session.new")
 rex.bind(P .. "shift+r", "session.rename")
 rex.bind(P .. "q", "session.close")
 rex.bind(P .. "s", "session.switch") -- tmux choose-session
+rex.bind(P .. "a", "pane.view_activity") -- agents by state, type to filter
 for _, key in ipairs({ P .. "shift+p", "alt+up" }) do
   rex.bind(key, "session.previous")
 end
