@@ -110,6 +110,18 @@ let
       ++ lib.optionals stdenv.hostPlatform.isLinux [ procps ];
     text = builtins.readFile ../../config/nix-temp-gc.sh;
   };
+
+  artifactView = pkgs.writeShellApplication {
+    name = "artifact-view";
+    runtimeInputs = with pkgs; [
+      coreutils
+      fd
+      findutils
+      fzf
+      terminal-browser
+    ];
+    text = builtins.readFile ../../config/artifact-view.sh;
+  };
 in
 {
   home = {
@@ -125,6 +137,8 @@ in
       glabClone
       killAllNvim
       nixTempGc
+      artifactView
+      pkgs.terminal-browser
       pkgs."safe-chain"
     ];
 

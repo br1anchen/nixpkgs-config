@@ -98,6 +98,15 @@ previous_agent = "prefix+{"
 next_agent = "prefix+}"
 focus_agent = "prefix+alt+1..9"
 
+# Artifact viewer (config/artifact-view.sh): zoomed pane that picks an HTML
+# file from the focused pane's directory and shows it in terminal-browser.
+# Closes when the browser quits. Same key as Rex's ctrl+a b.
+[[keys.command]]
+key = "prefix+b"
+type = "pane"
+command = "artifact-view"
+description = "view HTML artifact"
+
 # vim-herdr-navigation: seamless ctrl+hjkl between vim splits and herdr panes
 [[keys.command]]
 key = "ctrl+h"

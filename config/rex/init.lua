@@ -69,6 +69,27 @@ rex.bind(P .. "[", "pane.copy_mode.enter")
 rex.bind(P .. "]", "pane.paste")
 rex.bind("copy/space", "pane.copy_mode.select", { mode = "char" })
 
+-- Artifact viewer: split right, pick an HTML file from the focused pane's
+-- directory, show it in terminal-browser. Quitting the browser closes the pane.
+rex.bind(P .. "b", function(ctx)
+  local p = rex.block.call(terminal, "process", { block_id = ctx.block_id })
+  local cwd = p and p.foreground and p.foreground.cwd
+  rex.session.new_split({
+    session_id = ctx.session_id,
+    anchor_id = ctx.block_id,
+    direction = "horizontal",
+    side = "after",
+    focus = true,
+    layout = {
+      block = {
+        flavor = "com.superlogical.terminal.shell",
+        options = { command = { "artifact-view" }, cwd = cwd },
+      },
+    },
+  })
+  return true
+end)
+
 -- Windows -> tabs
 rex.bind(P .. "c", "client.tab.new")
 rex.bind(P .. ",", "client.tab.rename")
@@ -90,6 +111,7 @@ rex.bind("alt+shift+right", "client.tab.move.forward")
 rex.bind(P .. "shift+c", "session.new")
 rex.bind(P .. "shift+r", "session.rename")
 rex.bind(P .. "q", "session.close")
+rex.bind(P .. "s", "session.switch") -- tmux choose-session
 for _, key in ipairs({ P .. "shift+p", "alt+up" }) do
   rex.bind(key, "session.previous")
 end
