@@ -8,8 +8,8 @@
 -- The server reads this file, so a remote host (blade) uses its own copy.
 -- After a change: `rex config check`, then `rex config reload` on that host.
 --
--- No equivalent in Rex, so not mirrored: detach, copy mode, last pane,
--- rename pane and agent navigation.
+-- No equivalent in Rex, so not mirrored: detach, last pane, rename pane and
+-- agent navigation.
 
 local P = "ctrl+a>"
 
@@ -61,6 +61,13 @@ for dir, vim in pairs(arrows) do
 end
 rex.bind("resize/=", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
+
+-- Copy mode (tmux copy-mode-vi). Built-in copy/ defaults already match tmux:
+-- v/V/ctrl+v select, y/enter yank, q/esc exit, hjkl w b e 0 ^ $ g G H M L,
+-- ctrl+u/d/b/f/y/e, / ? n N, f F t T ; ,, o swap ends, D yank to line end.
+rex.bind(P .. "[", "pane.copy_mode.enter")
+rex.bind(P .. "]", "pane.paste")
+rex.bind("copy/space", "pane.copy_mode.select", { mode = "char" })
 
 -- Windows -> tabs
 rex.bind(P .. "c", "client.tab.new")
