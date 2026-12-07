@@ -177,8 +177,17 @@ let
       echo "jq not found" >&2
       exit 1
     fi
-    if ! git fetch; then
-      echo "Failed to fetch MRs" >&2
+    # Prefer origin; glab may add extra remotes (e.g. glab-head) that sort first
+    remote=origin
+    if ! git remote | grep -qx origin; then
+      remote=$(git remote | head -n 1)
+    fi
+    if [[ -z "$remote" ]]; then
+      echo "No git remote found" >&2
+      exit 1
+    fi
+    if ! git fetch "$remote"; then
+      echo "Failed to fetch $remote" >&2
       exit 1
     fi
     mr_id=$(glab mr list \
@@ -199,13 +208,17 @@ let
       echo "$existing_path"
       exit 0
     fi
-    remote=$(git remote -v | grep 'fetch' | head -n 1 | awk '{print $1}')
     if git show-ref -q --heads "$mr_branch"; then
       if ! git worktree add "$mr_branch" "$mr_branch"; then
         echo "Failed to create worktree" >&2
         exit 1
       fi
     else
+      # Fetch the exact ref so it exists even if the remote's refspec is narrow
+      if ! git fetch "$remote" "+refs/heads/$mr_branch:refs/remotes/$remote/$mr_branch"; then
+        echo "Branch $mr_branch not found on $remote" >&2
+        exit 1
+      fi
       if ! git worktree add --track -b "$mr_branch" "$mr_branch" "$remote/$mr_branch"; then
         echo "Failed to create worktree" >&2
         exit 1
