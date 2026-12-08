@@ -107,6 +107,15 @@ type = "pane"
 command = "artifact-view"
 description = "view HTML artifact"
 
+# Link viewer (config/link-view-split.sh): split right and open the link in the
+# clipboard (copy_on_select puts selections there) in terminal-browser. Closes
+# when the browser quits. Same key as Rex's ctrl+a o.
+[[keys.command]]
+key = "prefix+o"
+type = "shell"
+command = "link-view-split"
+description = "open selected link in browser"
+
 # vim-herdr-navigation: seamless ctrl+hjkl between vim splits and herdr panes
 [[keys.command]]
 key = "ctrl+h"

@@ -123,6 +123,23 @@ let
     ];
     text = builtins.readFile ../../config/artifact-view.sh;
   };
+
+  linkView = pkgs.writeShellApplication {
+    name = "link-view";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      tb-vim
+      terminal-browser
+    ];
+    text = builtins.readFile ../../config/link-view.sh;
+  };
+
+  linkViewSplit = pkgs.writeShellApplication {
+    name = "link-view-split";
+    runtimeInputs = [ pkgs.jq ];
+    text = builtins.readFile ../../config/link-view-split.sh;
+  };
 in
 {
   home = {
@@ -139,6 +156,8 @@ in
       killAllNvim
       nixTempGc
       artifactView
+      linkView
+      linkViewSplit
       pkgs.terminal-browser
       pkgs."safe-chain"
     ];

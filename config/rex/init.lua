@@ -13,6 +13,10 @@
 
 local P = "ctrl+a>"
 
+-- A split's command starts in a login shell, whose profile doesn't put the
+-- nix profile on PATH (zshrc does), so commands from it need this.
+local nix_bin = { (os.getenv("HOME") or "") .. "/.nix-profile/bin" }
+
 -- Press the prefix twice to send it to the terminal
 rex.bind(P .. "ctrl+a", "pane.send_key", { key = "ctrl+a" })
 
@@ -83,12 +87,46 @@ rex.bind(P .. "b", function(ctx)
     layout = {
       block = {
         flavor = "com.superlogical.terminal.shell",
-        options = { command = { "artifact-view" }, cwd = cwd },
+        options = { command = { "artifact-view" }, cwd = cwd, path_prepend = nix_bin },
       },
     },
   })
   return true
 end)
+
+-- Link viewer: split right and open the link in the clipboard in
+-- terminal-browser; quitting the browser closes the split. Copy on Selection
+-- puts mouse selections there; in copy mode, shift+o yanks first. Clicked
+-- links go through link-view-watch.lua (a `rex do` service).
+rex.action({
+  name = "link_view",
+  title = "Open Link in Terminal Browser",
+  run = function(ctx)
+    rex.session.new_split({
+      session_id = ctx.session_id,
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      focus = true,
+      layout = {
+        block = {
+          flavor = "com.superlogical.terminal.shell",
+          options = { command = { "link-view" }, path_prepend = nix_bin },
+        },
+      },
+    })
+  end,
+})
+rex.action({
+  name = "link_view_copy_mode",
+  title = "Open Copy Mode Selection in Terminal Browser",
+  run = function()
+    rex.client.queue("pane.copy_mode.yank")
+    rex.client.queue("link_view")
+  end,
+})
+rex.bind(P .. "o", "link_view")
+rex.bind("copy/shift+o", "link_view_copy_mode")
 
 -- Windows -> tabs
 rex.bind(P .. "c", "client.tab.new")
