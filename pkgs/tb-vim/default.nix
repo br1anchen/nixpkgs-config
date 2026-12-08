@@ -18,8 +18,8 @@ stdenvNoCC.mkDerivation {
   src = fetchFromGitHub {
     owner = "br1anchen";
     repo = "terminal-browser";
-    rev = "8e159f84046e87c4e3906bd56c9db154b6cf5dd2";
-    hash = "sha256-HoAomx/SxvClFow/64H7VljebyjWK96A6vLHx6/IVj0=";
+    rev = "6baea33cee3bb4afb1cd01c7acca2cc8da4d1d04";
+    hash = "sha256-or9d/0c+TDpG66JirAbUlXY4Uvh2nzEYjTZ4PjKRRe0=";
   };
 
   sourceRoot = "source/vim";
