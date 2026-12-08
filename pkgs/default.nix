@@ -15,6 +15,7 @@
   plannotator = pkgs.callPackage ./plannotator { };
   plannotator-pi-extension = pkgs.callPackage ./plannotator-pi-extension { };
   rtk = pkgs.callPackage ./rtk { };
+  tb-vim = pkgs.callPackage ./tb-vim { };
   terminal-browser = pkgs.callPackage ./terminal-browser { };
   "safe-chain" = pkgs.callPackage ./safe-chain { };
   vim-herdr-navigation = pkgs.callPackage ./vim-herdr-navigation {

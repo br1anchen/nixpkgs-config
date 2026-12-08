@@ -118,6 +118,7 @@ let
       fd
       findutils
       fzf
+      tb-vim
       terminal-browser
     ];
     text = builtins.readFile ../../config/artifact-view.sh;

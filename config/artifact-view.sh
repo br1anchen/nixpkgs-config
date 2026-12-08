@@ -25,4 +25,6 @@ fi
 [[ -e "$target" ]] && target=$(realpath "$target")
 
 # terminal-browser takes paths, URLs and host:port alike
+# tb-vim attaches vim keys to the browser this pane is about to open and exits with it
+tb-vim --tty "$(tty)" >/dev/null 2>>"${XDG_STATE_HOME:-$HOME/.local/state}/tb-vim.log" &
 exec terminal-browser open "$target"
