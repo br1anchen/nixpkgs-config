@@ -38,7 +38,87 @@ local arrows = { left = "h", down = "j", up = "k", right = "l" }
 for dir, vim in pairs(arrows) do
   rex.bind("ctrl+alt+" .. dir, "pane.focus." .. dir)
   rex.bind("ctrl+alt+shift+" .. dir, "pane.resize", { direction = dir })
-  rex.bind(P .. "shift+" .. vim, "pane.move." .. dir)
+end
+
+-- Move a pane: prefix shift+hjkl. With a pane on that side, Rex's own move
+-- trades places with it. With none, the pane leaves its split and becomes a
+-- new split on that side of the pane it sat beside, so a right pane can go
+-- below when nothing is below yet.
+local function panes(node, sibling, out)
+  if node.block_id then
+    out[#out + 1] = { id = node.block_id, rect = node.rect, sibling = sibling }
+  elseif node.split then
+    panes(node.split.before, node.split.after, out)
+    panes(node.split.after, node.split.before, out)
+  end
+  return out
+end
+
+-- rect is { x, y, width, height } as fractions of the window
+local function beside(a, b, dir)
+  local eps = 0.01
+  local ax, ay, aw, ah = a[1], a[2], a[3], a[4]
+  local bx, by, bw, bh = b[1], b[2], b[3], b[4]
+  local rows = by < ay + ah - eps and by + bh > ay + eps
+  local cols = bx < ax + aw - eps and bx + bw > ax + eps
+  if dir == "right" then
+    return rows and math.abs(bx - (ax + aw)) < eps
+  elseif dir == "left" then
+    return rows and math.abs(bx + bw - ax) < eps
+  elseif dir == "down" then
+    return cols and math.abs(by - (ay + ah)) < eps
+  end
+  return cols and math.abs(by + bh - ay) < eps
+end
+
+-- Returns what the move would do: "swap", or the pane to split beside.
+local function move_target(view, block_id, dir)
+  for _, window in ipairs(view.windows or {}) do
+    for _, layer in ipairs(window.layers or {}) do
+      local all = layer.kind == "tiled" and panes(layer.layout, nil, {}) or {}
+      local me
+      for _, pane in ipairs(all) do
+        if pane.id == block_id then
+          me = pane
+        end
+      end
+      if me then
+        for _, pane in ipairs(all) do
+          if pane.id ~= block_id and beside(me.rect, pane.rect, dir) then
+            return "swap"
+          end
+        end
+        local anchor, best
+        for _, pane in ipairs(me.sibling and panes(me.sibling, nil, {}) or {}) do
+          local dx = pane.rect[1] + pane.rect[3] / 2 - (me.rect[1] + me.rect[3] / 2)
+          local dy = pane.rect[2] + pane.rect[4] / 2 - (me.rect[2] + me.rect[4] / 2)
+          if not best or dx * dx + dy * dy < best then
+            anchor, best = pane.id, dx * dx + dy * dy
+          end
+        end
+        return anchor
+      end
+    end
+  end
+end
+
+for dir, vim in pairs(arrows) do
+  rex.bind(P .. "shift+" .. vim, function(ctx)
+    local view = rex.session.view({ session_id = ctx.session_id })
+    local target = view and move_target(view, ctx.block_id, dir)
+    if target == "swap" then
+      rex.client.queue("pane.move." .. dir)
+    elseif target then
+      rex.session.move_block({
+        session_id = ctx.session_id,
+        block_id = ctx.block_id,
+        anchor_block_id = target,
+        direction = (dir == "left" or dir == "right") and "horizontal" or "vertical",
+        side = (dir == "left" or dir == "up") and "before" or "after",
+      })
+    end
+    return true
+  end)
 end
 
 -- vim-tmux-navigator style: ctrl+hjkl goes to (n)vim when it is in front,
