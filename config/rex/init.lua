@@ -102,23 +102,29 @@ local function move_target(view, block_id, dir)
   end
 end
 
+-- Named actions, not bound functions: rex.client.queue only runs from an
+-- action.
 for dir, vim in pairs(arrows) do
-  rex.bind(P .. "shift+" .. vim, function(ctx)
-    local view = rex.session.view({ session_id = ctx.session_id })
-    local target = view and move_target(view, ctx.block_id, dir)
-    if target == "swap" then
-      rex.client.queue("pane.move." .. dir)
-    elseif target then
-      rex.session.move_block({
-        session_id = ctx.session_id,
-        block_id = ctx.block_id,
-        anchor_block_id = target,
-        direction = (dir == "left" or dir == "right") and "horizontal" or "vertical",
-        side = (dir == "left" or dir == "up") and "before" or "after",
-      })
-    end
-    return true
-  end)
+  rex.action({
+    name = "move_pane_" .. dir,
+    title = "Move Pane " .. dir:sub(1, 1):upper() .. dir:sub(2) .. " (or Split There)",
+    run = function(ctx)
+      local view = rex.session.view({ session_id = ctx.session_id })
+      local target = view and move_target(view, ctx.block_id, dir)
+      if target == "swap" then
+        rex.client.queue("pane.move." .. dir)
+      elseif target then
+        rex.session.move_block({
+          session_id = ctx.session_id,
+          block_id = ctx.block_id,
+          anchor_block_id = target,
+          direction = (dir == "left" or dir == "right") and "horizontal" or "vertical",
+          side = (dir == "left" or dir == "up") and "before" or "after",
+        })
+      end
+    end,
+  })
+  rex.bind(P .. "shift+" .. vim, "move_pane_" .. dir)
 end
 
 -- vim-tmux-navigator style: ctrl+hjkl goes to (n)vim when it is in front,
