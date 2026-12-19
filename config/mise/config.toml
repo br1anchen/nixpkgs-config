@@ -51,6 +51,10 @@ sentry-cli = "latest"
 # Upgrade through mise, not `sentry cli upgrade`, so mise keeps tracking the version.
 "github:getsentry/cli" = "latest"
 
+# Modal CLI (modal.com), the `modal` PyPI package. No registry short name; the
+# pipx backend installs it into its own venv via uv, so it survives python bumps.
+"pipx:modal" = "latest"
+
 # Devin publishes native bundles outside mise's registry. The devin-upgrade task
 # locks manifest checksums before installing; the marker disables self-updates.
 [tools."http:devin"]
